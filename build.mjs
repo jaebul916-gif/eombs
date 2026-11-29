@@ -16,7 +16,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SITE_URL = (process.env.SITE_URL || 'https://eombs.jaebul916.workers.dev/').replace(/\/?$/, '/');
 const BASE = new URL(SITE_URL).pathname;            // 루트 배포면 / , 하위 경로면 /eombs/
-const NAME = '엄배송';
+const NAME = '엄배송';                                   // 내비게이션 브랜드 로고 텍스트
+const SITE_NAME = '엄배송 쇼피배대지&큐텐배대지';           // 검색 결과에 잡히는 사이트명
 const TODAY = process.env.BUILD_DATE || new Date().toISOString().slice(0, 10);
 const OG_IMAGE = SITE_URL + 'images/og.png';
 
@@ -32,7 +33,7 @@ const jsonld = o => '<script type="application/ld+json">' + JSON.stringify(o).re
 const url = p => SITE_URL + p;
 
 /* ---------- 공통 조각 ---------- */
-const NAV = [['', '홈'], ['shopee/', '쇼피 배대지'], ['qoo10/', '큐텐 배대지'], ['pricing/', '요금표'], ['faq/', '자주 묻는 질문']];
+const NAV = [['', '홈'], ['shopee/', '쇼피배대지'], ['qoo10/', '큐텐배대지'], ['pricing/', '요금표'], ['faq/', '자주 묻는 질문']];
 
 function head({ title, description, path: p, type = 'website', extra = '' }) {
   return `<meta charset="utf-8">
@@ -43,7 +44,7 @@ function head({ title, description, path: p, type = 'website', extra = '' }) {
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0071e3">
 <link rel="icon" href="${BASE}images/favicon.svg" type="image/svg+xml">
-<meta property="og:site_name" content="${NAME}">
+<meta property="og:site_name" content="${esc(SITE_NAME)}">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:type" content="${type}">
 <meta property="og:title" content="${esc(title)}">
@@ -60,7 +61,7 @@ ${extra}`;
 }
 
 const FOOT = `<span>쇼피·큐텐 셀러를 위한 배송대행 서비스입니다.</span>
-<span class="flinks"><a href="${BASE}shopee/">쇼피 배대지</a> · <a href="${BASE}qoo10/">큐텐 배대지</a> · <a href="${BASE}pricing/">요금표</a> · <a href="${BASE}faq/">FAQ</a> · <a href="${BASE}#terms">이용약관</a> · <a href="${BASE}#privacy">개인정보 처리방침</a> · <a href="${BASE}#refund">환불 규정</a></span>
+<span class="flinks"><a href="${BASE}shopee/">쇼피배대지</a> · <a href="${BASE}qoo10/">큐텐배대지</a> · <a href="${BASE}pricing/">요금표</a> · <a href="${BASE}faq/">FAQ</a> · <a href="${BASE}#terms">이용약관</a> · <a href="${BASE}#privacy">개인정보 처리방침</a> · <a href="${BASE}#refund">환불 규정</a></span>
 <span class="demonote">웹앱 제작 포트폴리오용 데모 사이트입니다. 표시된 요금과 결제는 실제 서비스가 아닙니다.</span>`;
 
 function shell({ meta, body, current }) {
@@ -98,7 +99,7 @@ const crumbs = (items) => ({
 });
 const crumbHtml = (items) => `<nav class="crumbs" aria-label="경로"><a href="${BASE}">홈</a>${items.map(([n, p], i) => ` › ${i === items.length - 1 ? `<span aria-current="page">${esc(n)}</span>` : `<a href="${BASE}${p}">${esc(n)}</a>`}`).join('')}</nav>`;
 
-const ORG = { '@type': 'Organization', '@id': SITE_URL + '#org', name: NAME, url: SITE_URL, logo: SITE_URL + 'images/favicon.svg' };
+const ORG = { '@type': 'Organization', '@id': SITE_URL + '#org', name: SITE_NAME, alternateName: NAME, url: SITE_URL, logo: SITE_URL + 'images/favicon.svg' };
 const SERVICE = (name, desc, p, extra = {}) => ({
   '@context': 'https://schema.org', '@type': 'Service', name, description: desc, url: url(p),
   serviceType: '해외배송대행', areaServed: { '@type': 'Country', name: 'KR' }, provider: { '@id': SITE_URL + '#org' }, ...extra,
@@ -131,19 +132,19 @@ const STEPS = (market, mk) => `<ol class="steps">
 </ol>`;
 
 const CTA = (label, href, sub = true) => `<p class="cta"><a class="btn" href="${BASE}${href}">${label}</a>${sub ? ` <a class="btn ghost" href="${BASE}pricing/">요금표 보기</a>` : ''}</p>`;
-const RELATED = (cur) => `<h2>함께 보면 좋은 안내</h2><ul class="rel">${[['shopee/', '쇼피 배대지 안내'], ['qoo10/', '큐텐 배대지 안내'], ['pricing/', '해외배송대행 요금표'], ['faq/', '자주 묻는 질문']].filter(([h]) => h !== cur).map(([h, t]) => `<li><a href="${BASE}${h}">${t}</a></li>`).join('')}</ul>`;
+const RELATED = (cur) => `<h2>함께 보면 좋은 안내</h2><ul class="rel">${[['shopee/', '쇼피배대지 안내'], ['qoo10/', '큐텐배대지 안내'], ['pricing/', '해외배송대행 요금표'], ['faq/', '자주 묻는 질문']].filter(([h]) => h !== cur).map(([h, t]) => `<li><a href="${BASE}${h}">${t}</a></li>`).join('')}</ul>`;
 
 /* ---------- 페이지: 홈(앱) ---------- */
-const HOME_DESC = '쇼피 배대지·큐텐 배대지·해외배송대행을 한곳에서. 주문번호와 송장만 올리면 배송등록과 합배송 접수가 끝납니다. 건당 요금과 처리 상태를 바로 확인하세요.';
-const HOME_TITLE = `${NAME} | 쇼피 배대지·큐텐 배대지·해외배송대행`;
+const HOME_DESC = '엄배송 쇼피배대지&큐텐배대지·해외배송대행. 쇼피배대지 주문번호와 송장만 올리면 배송등록과 합배송 접수가 끝납니다. 큐텐배대지도 같은 방식으로 접수하고, 건당 요금과 처리 상태를 바로 확인하세요.';
+const HOME_TITLE = `${SITE_NAME} | 해외배송대행`;
 const lowReg = Math.min(...PRODUCTS.filter(p => p.type === 'register').map(unitPrice));
 
 const PRERENDER = `<section class="hero"><h1 class="big"><span class="grad">${NAME}.</span> <span>쇼피·큐텐 배송등록,<br>이렇게 간단하게.</span></h1>
-<p class="lead">쇼피 배대지, 큐텐 배대지, 해외배송대행을 한곳에서. 주문번호만 적어 보내세요. 배송등록과 합배송 접수는 건당 ${won(lowReg)}부터 시작합니다.</p>
+<p class="lead">쇼피배대지, 큐텐배대지, 해외배송대행을 한곳에서. 쇼피·큐텐 주문번호만 적어 보내세요. 배송등록과 합배송 접수는 건당 ${won(lowReg)}부터 시작합니다.</p>
 <div class="row"><a class="btn" href="#services">배송등록 신청하기</a><a class="btn ghost" href="#mypage">주문 조회</a></div></section>
 <section class="seohome">
-<article><h2>쇼피 배대지</h2><p class="muted">쇼피 주문번호를 입력하면 한 건씩 배송등록을 접수하고, 같은 구매자의 여러 주문은 합배송으로 묶어 접수합니다.</p><a class="lnk" href="${BASE}shopee/">쇼피 배대지 안내 보기</a></article>
-<article><h2>큐텐 배대지</h2><p class="muted">큐텐(KSE) 주문번호를 입력해 배송등록을 접수합니다. 합배송도 같은 방식으로 신청할 수 있습니다.</p><a class="lnk" href="${BASE}qoo10/">큐텐 배대지 안내 보기</a></article>
+<article><h2>쇼피배대지</h2><p class="muted">쇼피배대지 서비스는 쇼피 주문번호를 입력하면 한 건씩 배송등록을 접수하고, 같은 구매자의 여러 주문은 합배송으로 묶어 접수합니다.</p><a class="lnk" href="${BASE}shopee/">쇼피배대지 안내 보기</a></article>
+<article><h2>큐텐배대지</h2><p class="muted">큐텐배대지는 큐텐(KSE) 주문번호를 입력해 배송등록을 접수합니다. 합배송도 같은 방식으로 신청할 수 있습니다.</p><a class="lnk" href="${BASE}qoo10/">큐텐배대지 안내 보기</a></article>
 <article><h2>해외배송대행 요금</h2><p class="muted">배송등록 ${won(lowReg)}부터, 합배송과 옵션별 추가 요금까지 한눈에 비교할 수 있습니다.</p><a class="lnk" href="${BASE}pricing/">요금표 보기</a></article>
 </section>`;
 
@@ -152,7 +153,7 @@ function buildHome() {
     title: HOME_TITLE, description: HOME_DESC, path: '',
     extra: jsonld({ '@context': 'https://schema.org', '@graph': [
       { ...ORG, description: HOME_DESC },
-      { '@type': 'WebSite', '@id': SITE_URL + '#site', url: SITE_URL, name: NAME, inLanguage: 'ko-KR', publisher: { '@id': SITE_URL + '#org' } },
+      { '@type': 'WebSite', '@id': SITE_URL + '#site', url: SITE_URL, name: SITE_NAME, inLanguage: 'ko-KR', publisher: { '@id': SITE_URL + '#org' } },
       SERVICE('해외배송대행', HOME_DESC, ''),
     ] }),
   });
@@ -165,19 +166,19 @@ function buildHome() {
 function buildShopee() {
   const p = 'shopee/';
   const list = PRODUCTS.filter(x => x.cat === 'shopee' && x.type === 'register');
-  const title = '쇼피 배대지 | 쇼피 배송등록·합배송 접수 안내 – ' + NAME;
-  const desc = `쇼피 배대지 ${NAME}: 쇼피 주문번호와 송장만 올리면 배송등록과 합배송 접수가 끝납니다. 건당 ${won(Math.min(...list.map(unitPrice)))}부터, 이용 방법과 요금을 안내합니다.`;
-  const bc = [['쇼피 배대지', p]];
+  const title = '쇼피배대지 | 쇼피 배송등록·합배송 접수 안내 – ' + NAME;
+  const desc = `쇼피배대지 ${NAME}: 쇼피 주문번호와 송장만 올리면 배송등록과 합배송 접수가 끝납니다. 쇼피배대지 건당 ${won(Math.min(...list.map(unitPrice)))}부터, 이용 방법과 요금을 안내합니다.`;
+  const bc = [['쇼피배대지', p]];
   const meta = head({ title, description: desc, path: p, extra: jsonld({ '@context': 'https://schema.org', '@graph': [
-    SERVICE('쇼피 배대지(쇼피 배송등록)', desc, p, { hasOfferCatalog: { '@type': 'OfferCatalog', name: '쇼피 배송등록 요금', itemListElement: offerList(list) } }),
+    SERVICE('쇼피배대지(쇼피 배송등록)', desc, p, { hasOfferCatalog: { '@type': 'OfferCatalog', name: '쇼피 배송등록 요금', itemListElement: offerList(list) } }),
     crumbs([['홈', ''], ...bc]),
   ] }) });
   const body = `${crumbHtml(bc)}
-<h1>쇼피 배대지, 주문번호만 보내면 접수 끝</h1>
-<p class="lead">${NAME}은 쇼피 셀러가 받은 주문을 빠르게 발송할 수 있도록 배송등록을 대신 접수하는 해외배송대행 서비스입니다.</p>
+<h1>쇼피배대지, 주문번호만 보내면 접수 끝</h1>
+<p class="lead">${NAME}은 쇼피 셀러가 받은 주문을 빠르게 발송할 수 있도록 쇼피 배송등록을 대신 접수하는 쇼피배대지 서비스입니다.</p>
 ${CTA('쇼피 배송등록 신청하기', '#item-s-shopee')}
-<h2>쇼피 배대지란?</h2>
-<p>쇼피에서 주문이 들어오면 셀러는 주문번호와 송장 정보를 정확히 맞춰 배송을 등록해야 합니다. 쇼피 배대지는 이 접수 과정을 대신 처리해, 셀러가 상품 소싱과 판매에 집중할 수 있게 돕습니다.</p>
+<h2>쇼피배대지란?</h2>
+<p>쇼피에서 주문이 들어오면 셀러는 주문번호와 송장 정보를 정확히 맞춰 배송을 등록해야 합니다. 쇼피배대지는 이 접수 과정을 대신 처리해, 셀러가 상품 소싱과 판매에 집중할 수 있게 돕습니다. 쇼피배대지 비용은 건당 요금으로 안내하며, 같은 구매자의 여러 주문은 쇼피배대지 합배송으로 묶어 접수할 수 있습니다.</p>
 <h2>쇼피 배송등록 이용 방법</h2>
 ${STEPS('쇼피', '쇼피')}
 <h2>쇼피 배송등록 서비스와 요금</h2>
@@ -200,19 +201,19 @@ ${RELATED(p)}`;
 function buildQoo10() {
   const p = 'qoo10/';
   const list = PRODUCTS.filter(x => x.cat === 'qoo10' && x.type === 'register');
-  const title = '큐텐 배대지 | 큐텐(KSE) 배송등록·합배송 접수 안내 – ' + NAME;
-  const desc = `큐텐 배대지 ${NAME}: 큐텐(KSE) 주문번호와 송장만 올리면 배송등록과 합배송 접수가 끝납니다. 건당 ${won(Math.min(...list.map(unitPrice)))}부터, 이용 방법과 요금을 안내합니다.`;
-  const bc = [['큐텐 배대지', p]];
+  const title = '큐텐배대지 | 큐텐(KSE) 배송등록·합배송 접수 안내 – ' + NAME;
+  const desc = `큐텐배대지 ${NAME}: 큐텐(KSE) 주문번호와 송장만 올리면 배송등록과 합배송 접수가 끝납니다. 큐텐배대지 건당 ${won(Math.min(...list.map(unitPrice)))}부터, 이용 방법과 요금을 안내합니다.`;
+  const bc = [['큐텐배대지', p]];
   const meta = head({ title, description: desc, path: p, extra: jsonld({ '@context': 'https://schema.org', '@graph': [
-    SERVICE('큐텐 배대지(큐텐 KSE 배송등록)', desc, p, { hasOfferCatalog: { '@type': 'OfferCatalog', name: '큐텐 배송등록 요금', itemListElement: offerList(list) } }),
+    SERVICE('큐텐배대지(큐텐 KSE 배송등록)', desc, p, { hasOfferCatalog: { '@type': 'OfferCatalog', name: '큐텐 배송등록 요금', itemListElement: offerList(list) } }),
     crumbs([['홈', ''], ...bc]),
   ] }) });
   const body = `${crumbHtml(bc)}
-<h1>큐텐 배대지, 큐텐(KSE) 배송등록을 간단하게</h1>
-<p class="lead">${NAME}은 큐텐 셀러의 배송등록과 합배송 접수를 대신 처리하는 해외배송대행 서비스입니다.</p>
+<h1>큐텐배대지, 큐텐(KSE) 배송등록을 간단하게</h1>
+<p class="lead">${NAME}은 큐텐 셀러의 배송등록과 합배송 접수를 대신 처리하는 큐텐배대지 서비스입니다.</p>
 ${CTA('큐텐 배송등록 신청하기', '#item-s-qoo10')}
-<h2>큐텐 배대지란?</h2>
-<p>큐텐에서 주문이 들어오면 셀러는 주문번호, 송장, 택배 정보를 맞춰 배송을 등록해야 합니다. 큐텐 배대지는 이 등록 과정을 대신 접수해, 실수와 누락을 줄이도록 돕습니다.</p>
+<h2>큐텐배대지란?</h2>
+<p>큐텐에서 주문이 들어오면 셀러는 주문번호, 송장, 택배 정보를 맞춰 배송을 등록해야 합니다. 큐텐배대지는 이 등록 과정을 대신 접수해, 실수와 누락을 줄이도록 돕습니다. 쇼피배대지와 같은 방식으로 신청하고, 큐텐배대지 요금도 건당으로 안내합니다.</p>
 <h2>큐텐(KSE) 배송등록 이용 방법</h2>
 ${STEPS('큐텐(KSE)', '큐텐')}
 <h2>큐텐 배송등록 서비스와 요금</h2>
@@ -234,8 +235,8 @@ ${RELATED(p)}`;
 /* ---------- 페이지: 요금표 ---------- */
 function buildPricing() {
   const p = 'pricing/';
-  const title = '해외배송대행 요금표 | 쇼피·큐텐 배송등록 요금 – ' + NAME;
-  const desc = `해외배송대행 요금표: 쇼피·큐텐 배송등록 ${won(lowReg)}부터, 합배송·국내 택배·물품 보관·옵션별 추가 요금까지 한눈에 확인하세요.`;
+  const title = '해외배송대행 요금표 | 쇼피배대지·큐텐배대지 배송등록 요금 – ' + NAME;
+  const desc = `해외배송대행 요금표: 쇼피배대지·큐텐배대지 배송등록 ${won(lowReg)}부터, 합배송·국내 택배·물품 보관·옵션별 추가 요금까지 한눈에 확인하세요.`;
   const bc = [['요금표', p]];
   const meta = head({ title, description: desc, path: p, extra: jsonld({ '@context': 'https://schema.org', '@graph': [
     SERVICE('해외배송대행 요금', desc, p, { hasOfferCatalog: { '@type': 'OfferCatalog', name: `${NAME} 요금표`, itemListElement: offerList(PRODUCTS.filter(x => x.type !== 'credit')) } }),
@@ -243,7 +244,7 @@ function buildPricing() {
   ] }) });
   const body = `${crumbHtml(bc)}
 <h1>해외배송대행 요금표</h1>
-<p class="lead">쇼피 배대지와 큐텐 배대지의 배송등록, 합배송, 부가 서비스 요금을 한곳에 모았습니다.</p>
+<p class="lead">쇼피배대지와 큐텐배대지의 배송등록, 합배송, 부가 서비스 요금을 한곳에 모았습니다.</p>
 <h2>서비스별 요금</h2>
 ${priceTable(PRODUCTS.filter(x => x.type !== 'credit'))}
 <h2>배송등록 옵션별 추가 요금</h2>
@@ -263,8 +264,8 @@ ${RELATED(p)}`;
 
 /* ---------- 페이지: FAQ ---------- */
 const FAQ = [
-  ['쇼피 배대지는 어떤 서비스인가요?', `쇼피 셀러가 받은 주문의 배송등록을 대신 접수하는 서비스입니다. 주문번호와 송장 파일을 올리면 ${NAME}이 접수를 진행합니다.`],
-  ['큐텐 배대지도 같은 방식인가요?', '네. 큐텐(KSE) 주문번호를 입력하고 송장 파일을 올리면 같은 흐름으로 접수됩니다. 합배송도 신청할 수 있습니다.'],
+  ['쇼피배대지는 어떤 서비스인가요?', `쇼피 셀러가 받은 주문의 배송등록을 대신 접수하는 서비스입니다. 주문번호와 송장 파일을 올리면 ${NAME}이 접수를 진행합니다.`],
+  ['큐텐배대지도 같은 방식인가요?', '네. 큐텐(KSE) 주문번호를 입력하고 송장 파일을 올리면 같은 흐름으로 접수됩니다. 합배송도 신청할 수 있습니다.'],
   ['해외배송대행 이용 절차가 궁금해요.', '서비스와 옵션을 고르고, 주문번호와 배송 정보를 입력한 뒤, 송장 파일을 올리고 결제하면 됩니다. 입금이 확인되면 접수가 시작되고 마이페이지에서 진행 상태를 볼 수 있습니다.'],
   ['합배송은 무엇인가요?', '같은 구매자의 여러 주문을 한 상자로 묶어 보내는 방식입니다. 합배송등록 서비스를 선택하고 주문번호를 한 줄에 하나씩 입력하세요.'],
   ['어떤 방법으로 결제하나요?', '무통장입금과 적립금(포인트)으로 결제할 수 있습니다. 적립금을 전액 사용하면 입금 없이 바로 접수됩니다.'],
@@ -275,15 +276,15 @@ const FAQ = [
 ];
 function buildFaq() {
   const p = 'faq/';
-  const title = '쇼피 배대지·큐텐 배대지 자주 묻는 질문 | 해외배송대행 FAQ – ' + NAME;
-  const desc = '쇼피 배대지, 큐텐 배대지, 해외배송대행 이용 절차와 합배송, 결제, 취소·환불 등 자주 묻는 질문에 답해 드립니다.';
+  const title = '쇼피배대지·큐텐배대지 자주 묻는 질문 | 해외배송대행 FAQ – ' + NAME;
+  const desc = '쇼피배대지, 큐텐배대지, 해외배송대행 이용 절차와 합배송, 결제, 취소·환불 등 자주 묻는 질문에 답해 드립니다.';
   const bc = [['자주 묻는 질문', p]];
   const meta = head({ title, description: desc, path: p, extra: jsonld({ '@context': 'https://schema.org', '@graph': [
     { '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     crumbs([['홈', ''], ...bc]),
   ] }) });
   const body = `${crumbHtml(bc)}
-<h1>쇼피 배대지·큐텐 배대지 자주 묻는 질문</h1>
+<h1>쇼피배대지·큐텐배대지 자주 묻는 질문</h1>
 <p class="lead">해외배송대행 이용 전에 많이 물어보시는 내용을 모았습니다.</p>
 <h2>이용 안내</h2>
 <div class="faq">
